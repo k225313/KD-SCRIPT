@@ -1,0 +1,181 @@
+-- Services
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+
+-- GUI
+local ScreenGui = Instance.new("ScreenGui", LocalPlayer:WaitForChild("PlayerGui"))
+ScreenGui.Name = "KDSpeedGUI"
+ScreenGui.ResetOnSpawn = false
+
+-- KD Animation
+local KDLabel = Instance.new("TextLabel", ScreenGui)
+KDLabel.Size = UDim2.new(0, 200, 0, 100)
+KDLabel.Position = UDim2.new(0.5, -100, 0.4, 0)
+KDLabel.Text = "KD"
+KDLabel.TextScaled = true
+KDLabel.TextColor3 = Color3.fromRGB(0, 170, 255)
+KDLabel.BackgroundTransparency = 1
+KDLabel.Font = Enum.Font.GothamBlack
+
+TweenService:Create(KDLabel, TweenInfo.new(5), {TextTransparency = 1}):Play()
+wait(5)
+KDLabel:Destroy()
+
+-- Main Menu
+local MainFrame = Instance.new("Frame", ScreenGui)
+MainFrame.Size = UDim2.new(0, 250, 0, 340)
+MainFrame.Position = UDim2.new(0.5, -125, 0.5, -170)
+MainFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+MainFrame.BorderSizePixel = 2
+MainFrame.Name = "MainMenu"
+
+-- Bouton : SPEED
+local SpeedButton = Instance.new("TextButton", MainFrame)
+SpeedButton.Size = UDim2.new(0, 200, 0, 40)
+SpeedButton.Position = UDim2.new(0.5, -100, 0.03, 0)
+SpeedButton.Text = "SPEED (OFF)"
+SpeedButton.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+SpeedButton.TextScaled = true
+SpeedButton.Font = Enum.Font.GothamBold
+SpeedButton.TextColor3 = Color3.new(1,1,1)
+
+local speedActive = false
+SpeedButton.MouseButton1Click:Connect(function()
+	speedActive = not speedActive
+	local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.WalkSpeed = speedActive and 100 or 16
+	end
+	SpeedButton.Text = "SPEED (" .. (speedActive and "ON" or "OFF") .. ")"
+end)
+
+-- Bouton : NOCLIP
+local NoclipButton = Instance.new("TextButton", MainFrame)
+NoclipButton.Size = UDim2.new(0, 200, 0, 40)
+NoclipButton.Position = UDim2.new(0.5, -100, 0.17, 0)
+NoclipButton.Text = "NOCLIP (OFF)"
+NoclipButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+NoclipButton.TextScaled = true
+NoclipButton.Font = Enum.Font.GothamBold
+NoclipButton.TextColor3 = Color3.new(1,1,1)
+
+local noclip = false
+local noclipConn
+NoclipButton.MouseButton1Click:Connect(function()
+	noclip = not noclip
+	NoclipButton.Text = "NOCLIP (" .. (noclip and "ON" or "OFF") .. ")"
+	if noclip then
+		noclipConn = RunService.Stepped:Connect(function()
+			local char = LocalPlayer.Character
+			if char then
+				for _, part in pairs(char:GetDescendants()) do
+					if part:IsA("BasePart") then
+						part.CanCollide = false
+					end
+				end
+			end
+		end)
+	else
+		if noclipConn then noclipConn:Disconnect() end
+		local char = LocalPlayer.Character
+		if char then
+			for _, part in pairs(char:GetDescendants()) do
+				if part:IsA("BasePart") then
+					part.CanCollide = true
+				end
+			end
+		end
+	end
+end)
+
+-- Bouton : TP RANDOM
+local TPButton = Instance.new("TextButton", MainFrame)
+TPButton.Size = UDim2.new(0, 200, 0, 40)
+TPButton.Position = UDim2.new(0.5, -100, 0.31, 0)
+TPButton.Text = "TP RANDOM"
+TPButton.BackgroundColor3 = Color3.fromRGB(150, 0, 255)
+TPButton.TextScaled = true
+TPButton.Font = Enum.Font.GothamBold
+TPButton.TextColor3 = Color3.new(1,1,1)
+
+TPButton.MouseButton1Click:Connect(function()
+	local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+	if hrp then
+		local x = math.random(-500, 500)
+		local z = math.random(-500, 500)
+		hrp.CFrame = CFrame.new(x, 100, z)
+	end
+end)
+
+-- Bouton : INVISIBLE
+local InvisButton = Instance.new("TextButton", MainFrame)
+InvisButton.Size = UDim2.new(0, 200, 0, 40)
+InvisButton.Position = UDim2.new(0.5, -100, 0.45, 0)
+InvisButton.Text = "INVISIBLE (OFF)"
+InvisButton.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+InvisButton.TextScaled = true
+InvisButton.Font = Enum.Font.GothamBold
+InvisButton.TextColor3 = Color3.new(1,1,1)
+
+local invis = false
+InvisButton.MouseButton1Click:Connect(function()
+	invis = not invis
+	local char = LocalPlayer.Character
+	if char then
+		for _, part in pairs(char:GetDescendants()) do
+			if part:IsA("BasePart") or part:IsA("Decal") then
+				part.Transparency = invis and 1 or 0
+			elseif part:IsA("ParticleEmitter") then
+				part.Enabled = not invis
+			end
+		end
+	end
+	InvisButton.Text = "INVISIBLE (" .. (invis and "ON" or "OFF") .. ")"
+end)
+
+-- Bouton : BAN ALL (kick toi-même)
+local BanButton = Instance.new("TextButton", MainFrame)
+BanButton.Size = UDim2.new(0, 200, 0, 40)
+BanButton.Position = UDim2.new(0.5, -100, 0.59, 0)
+BanButton.Text = "BAN ALL"
+BanButton.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+BanButton.TextScaled = true
+BanButton.Font = Enum.Font.GothamBlack
+BanButton.TextColor3 = Color3.new(1,1,1)
+
+BanButton.MouseButton1Click:Connect(function()
+	LocalPlayer:Kick("SCRIPT DETECTED")
+end)
+
+-- Bouton : Fermer le menu
+local CloseButton = Instance.new("TextButton", MainFrame)
+CloseButton.Size = UDim2.new(0, 30, 0, 30)
+CloseButton.Position = UDim2.new(1, -35, 0, 5)
+CloseButton.Text = "X"
+CloseButton.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+CloseButton.TextColor3 = Color3.new(1,1,1)
+CloseButton.Font = Enum.Font.GothamBold
+CloseButton.TextScaled = true
+
+-- Bouton : Réouvrir menu
+local OpenButton = Instance.new("TextButton", ScreenGui)
+OpenButton.Size = UDim2.new(0, 60, 0, 30)
+OpenButton.Position = UDim2.new(0, 10, 0.5, -15)
+OpenButton.Text = "OPEN"
+OpenButton.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+OpenButton.TextColor3 = Color3.new(1,1,1)
+OpenButton.Font = Enum.Font.Gotham
+OpenButton.TextScaled = true
+OpenButton.Visible = false
+
+CloseButton.MouseButton1Click:Connect(function()
+	MainFrame.Visible = false
+	OpenButton.Visible = true
+end)
+
+OpenButton.MouseButton1Click:Connect(function()
+	MainFrame.Visible = true
+	OpenButton.Visible = false
+end)
